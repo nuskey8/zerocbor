@@ -21,6 +21,11 @@
 //! #[cbor(c_enum)]
 //! enum Tagged { #[cbor(tag = 42)] First }
 //! ```
+//!
+//! Attribute settings may be included in attributes spelled either `cbor` or `zerocbor`. If any
+//! `zerocbor` attributes are present on an item, the others will be ignored. If another crate
+//! uses a `cbor` attribute that must be ignored, simply adding an empty `zerocbor` attribute will
+//! work.
 
 use proc_macro::TokenStream;
 use syn::{DeriveInput, parse_macro_input};
@@ -31,7 +36,7 @@ mod to_cbor;
 mod util;
 
 /// Derives `zerocbor::ToCbor`. See the [crate-level docs](crate) for the attributes.
-#[proc_macro_derive(ToCbor, attributes(cbor, serde))]
+#[proc_macro_derive(ToCbor, attributes(cbor, serde, zerocbor))]
 pub fn derive_to_cbor(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     match to_cbor::expand(&input) {
@@ -41,7 +46,7 @@ pub fn derive_to_cbor(input: TokenStream) -> TokenStream {
 }
 
 /// Derives `zerocbor::FromCbor`. See the [crate-level docs](crate) for the attributes.
-#[proc_macro_derive(FromCbor, attributes(cbor, serde))]
+#[proc_macro_derive(FromCbor, attributes(cbor, serde, zerocbor))]
 pub fn derive_from_cbor(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
     match from_cbor::expand(&input) {

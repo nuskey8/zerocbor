@@ -86,11 +86,20 @@ struct AttrArgs {
 }
 
 impl AttrArgs {
-    /// Parses every `#[cbor(...)]` attribute on `attrs`.
+    /// Parses every `#[cbor(...)]`/`#[zerocbor(...)]` attribute on `attrs`.
+    ///
+    /// If any "zerocbor" attrs are present, those are the only attribute that will be read, and any
+    /// "cbor" attributes will be ignored.
     fn collect(attrs: &[Attribute]) -> Result<Self> {
         let mut args = Vec::new();
+
+        let attr_ident = if attrs.iter().any(|attr| attr.path().is_ident("zerocbor")) {
+            "zerocbor"
+        } else {
+            "cbor"
+        };
         for attr in attrs {
-            if !attr.path().is_ident("cbor") {
+            if !attr.path().is_ident(attr_ident) {
                 continue;
             }
             // A bare `#[cbor]` is a harmless no-op, not a build failure.
@@ -103,9 +112,9 @@ impl AttrArgs {
                     Error::new_spanned(
                         attr,
                         format!(
-                            "malformed `cbor` attribute: {err}; expected something like \
-                             `#[cbor(map)]`, `#[cbor(key = 0)]`, `#[cbor(ignore)]` or \
-                             `#[cbor(as_bytes = false)]`"
+                            "malformed `{attr_ident}` attribute: {err}; expected something like \
+                            `#[{attr_ident}(map)]`, `#[{attr_ident}(key = 0)]`, \
+                            `#[{attr_ident}(ignore)]` or `#[{attr_ident}(as_bytes = false)]`"
                         ),
                     )
                 })?;

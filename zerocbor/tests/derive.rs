@@ -541,3 +541,38 @@ mod zerompk_parity {
         );
     }
 }
+
+mod dual_attributes {
+    use super::*;
+
+    #[test]
+    fn unknown_cbor_attributes_can_be_ignored() {
+        #[allow(dead_code)]
+        #[derive(ToCbor, FromCbor)]
+        #[cbor(unknown_attribute)]
+        #[zerocbor] // this causes the #[cbor(..)] attr to be ignored
+        struct Foo {
+            #[cbor("this would mess everything up")]
+            #[zerocbor()] // this causes the #[cbor(..)] attr to be ignored
+            data: Vec<u8>,
+        }
+    }
+
+    #[test]
+    fn zerocbor_attributes_take_precedence() {
+        // Once again the #[zerocbor(..)] attrs cause the #[cbor(..)] attrs to be ignored
+        #[derive(ToCbor, FromCbor)]
+        #[cbor(map)]
+        #[zerocbor(array)]
+        struct ActuallyAsArray {
+            #[cbor(as_bytes = true)]
+            #[zerocbor(as_bytes = false)]
+            data: Vec<u8>,
+        }
+
+        assert_eq!(
+            zerocbor::to_cbor_vec(&ActuallyAsArray { data: vec![1, 2] }).unwrap(),
+            vec![0x81, 0x82, 0x01, 0x02],
+        );
+    }
+}
