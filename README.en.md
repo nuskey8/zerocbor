@@ -14,7 +14,7 @@ zerocbor is based on the architecture of [zerompk](https://github.com/nuskey8/ze
 ## Quick Start
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(FromCbor, ToCbor)]
 pub struct Person {
@@ -73,7 +73,7 @@ The mapping between Rust types and CBOR types in zerocbor is as follows.
 Enable the `derive` feature flag to implement `FromCbor`/`ToCbor` using `derive` macros.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(FromCbor, ToCbor)]
 pub struct Person {
@@ -95,7 +95,7 @@ simply adding an empty `#[zerocbor]` attribute will work.
 You can choose `array` or `map` as the serialization format for structs and enums. For performance reasons, the default is `array`.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(FromCbor, ToCbor)]
 #[cbor(array)] // default
@@ -117,7 +117,7 @@ pub struct PersonMap {
 You can override the index/key used for fields and enum variants. Integers can be used for arrays, and strings for maps. When the format is `array` and there are gaps in the indices, `null` is inserted automatically.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(FromCbor, ToCbor)]
 #[cbor(map)]
@@ -136,7 +136,7 @@ pub struct Point {
 Set `ignore` on fields that should be ignored during serialization/deserialization. When deserializing a struct that contains an `ignore` field, the field's type must implement `Default`.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(Default)]
 struct Metadata;
@@ -156,7 +156,7 @@ pub struct Person {
 Adding `#[cbor(c_enum)]` to a C-style enum allows it to be serialized as an integer. The value is the discriminant of each variant.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(FromCbor, ToCbor)]
 #[cbor(c_enum)]
@@ -173,7 +173,7 @@ pub enum Status {
 You can specify whether a `u8` array is serialized as binary data (major type 2). The default is `true`. This option can be applied to fields of type `&[u8]`, `Vec<u8>`, or `Cow<[u8]>`.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 use std::borrow::Cow;
 
 #[derive(Debug, PartialEq, ToCbor, FromCbor)]
@@ -197,7 +197,7 @@ If a key is missing during deserialization, the corresponding field is replaced 
 This is supported only with `#[cbor(map)]`. (Because arrays have no field names, missing values cannot be detected safely.)
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 fn default_age() -> u32 {
     18
@@ -223,7 +223,7 @@ pub struct Person {
 When an unknown key is encountered during deserialization, this changes the behavior to skip it instead of returning an error. This is effective only with `#[cbor(map)]`.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(Debug, PartialEq, ToCbor, FromCbor)]
 #[cbor(map, allow_unknown_fields)]
@@ -236,7 +236,7 @@ pub struct Person {
 To ensure full forward and backward compatibility, combine `default` and `allow_unknown_fields`.
 
 ```rust
-# use zerocbor::{FromCbor, ToCbor};
+# use zerocbor_derive::{FromCbor, ToCbor};
 
 #[derive(FromCbor, ToCbor)]
 #[cbor(map, allow_unknown_fields)]
