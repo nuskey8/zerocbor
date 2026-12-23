@@ -46,6 +46,10 @@ name = "enum_contracts"
 required-features = ["derive"]
 
 [[test]]
+name = "f16"
+required-features = ["f16"]
+
+[[test]]
 name = "indefinite_length"
 required-features = ["derive"]
 

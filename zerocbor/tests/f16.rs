@@ -10,10 +10,9 @@
 //!
 //! Behind the feature throughout, since the language's `f16` is unstable.
 
-#![cfg(feature = "f16")]
 // The test crate needs the same unstable type the library does, and only when
 // the feature is on, which is the same condition that gates the file.
-#![cfg_attr(feature = "f16", feature(f16))]
+#![feature(f16)]
 
 use zerocbor::{FromCbor, ToCbor, Value, from_cbor, to_cbor_vec};
 
